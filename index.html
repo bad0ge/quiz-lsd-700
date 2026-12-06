@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>Ôn Tập 700 Câu Trắc Nghiệm Lịch Sử Đảng CSVN</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">Lịch Sử Đảng CSVN</span>
+        <span class="brand-sub">700 câu trắc nghiệm 2024</span>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Tìm câu hỏi hoặc số câu..." aria-label="Tìm câu hỏi" />
+        </div>
+
+        <button id="viewModeBtn" class="btn btn-secondary" title="Chuyển giữa chế độ làm bài và danh sách ôn tập">
+          Danh sách ôn tập
+        </button>
+
+        <button id="themeBtn" class="btn btn-icon" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">
+          🌙
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label for="chapterSelect" class="sr-only">Chương</label>
+        <select id="chapterSelect" class="select">
+          <option value="all">Tất cả 3 chương (700)</option>
+          <option value="1">Chương 1: 1930–1945 (256)</option>
+          <option value="2">Chương 2: 1945–1975 (304)</option>
+          <option value="3">Chương 3: 1975–nay (140)</option>
+        </select>
+
+        <div class="segmented" role="group" aria-label="Lọc trạng thái">
+          <button class="seg-btn active" data-filter="all">Tất cả</button>
+          <button class="seg-btn" data-filter="unanswered">Chưa làm</button>
+          <button class="seg-btn" data-filter="wrong">Làm sai</button>
+          <button class="seg-btn" data-filter="correct">Làm đúng</button>
+          <button class="seg-btn" data-filter="flagged">Đánh dấu</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="shuffleToggle" />
+          <span>Trộn câu hỏi</span>
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="studyModeToggle" />
+          <span>Hiện sẵn đáp án</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Practice Card View -->
+    <section id="practiceView" class="practice-area" aria-live="polite">
+      <div id="emptyState" class="card empty-state hidden">
+        <h2>Không có câu hỏi nào phù hợp</h2>
+        <p>Thử đổi bộ lọc trạng thái, chọn chương khác hoặc xóa từ khóa tìm kiếm.</p>
+        <button id="clearFiltersBtn" class="btn btn-primary">Hiển thị tất cả 700 câu</button>
+      </div>
+
+      <article id="questionCard" class="card question-card">
+        <div class="q-meta">
+          <div class="q-meta-left">
+            <span id="chapterBadge" class="badge">Chương 1</span>
+            <span id="qCounter" class="q-counter">Câu 1 / 700</span>
+          </div>
+          <div class="q-meta-right">
+            <button id="retryOneBtn" class="btn btn-ghost btn-sm hidden" title="Làm lại câu này">Làm lại</button>
+            <button id="flagBtn" class="btn btn-ghost btn-sm" title="Đánh dấu để xem lại (Phím F)">☆ Đánh dấu</button>
+          </div>
+        </div>
+
+        <h1 id="questionText" class="question-text">Đang tải câu hỏi...</h1>
+
+        <div id="optionsList" class="options-list" role="radiogroup" aria-label="Các phương án trả lời"></div>
+
+        <div id="feedbackBanner" class="feedback-banner hidden" role="status"></div>
+
+        <div class="q-nav">
+          <button id="prevBtn" class="btn btn-secondary">← Câu trước</button>
+          <span class="kbd-hint">Phím tắt: A–D / 1–4 chọn đáp án · ← → chuyển câu · F đánh dấu</span>
+          <button id="nextBtn" class="btn btn-primary">Câu tiếp →</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Full Scrollable Review List View -->
+    <section id="reviewView" class="review-area hidden">
+      <div class="review-header card">
+        <div>
+          <h2 id="reviewTitle">Danh sách ôn tập</h2>
+          <p id="reviewSubtitle" class="muted">Xem lại toàn bộ câu hỏi trong bộ lọc hiện tại cùng đáp án đúng.</p>
+        </div>
+        <button id="backToPracticeBtn" class="btn btn-primary">Quay lại làm bài</button>
+      </div>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+
+    <!-- Right Sidebar: Stats & Question Navigator -->
+    <aside class="sidebar">
+      <div class="card stats-card">
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-val text-green" id="statCorrect">0</span>
+            <span class="stat-lbl">Đúng</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val text-red" id="statWrong">0</span>
+            <span class="stat-lbl">Sai</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val" id="statRemaining">700</span>
+            <span class="stat-lbl">Chưa làm</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val text-blue" id="statAccuracy">0%</span>
+            <span class="stat-lbl">Chính xác</span>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-label="Tiến độ hoàn thành">
+          <div id="progressCorrect" class="progress-bar bar-green" style="width: 0%"></div>
+          <div id="progressWrong" class="progress-bar bar-red" style="width: 0%"></div>
+        </div>
+
+        <div class="sidebar-actions">
+          <button id="retryWrongBtn" class="btn btn-danger-outline btn-sm">Làm lại các câu sai</button>
+          <button id="resetAllBtn" class="btn btn-ghost btn-sm">Xóa tiến độ</button>
+        </div>
+      </div>
+
+      <div class="card nav-card">
+        <div class="nav-card-header">
+          <span class="nav-title">Danh sách câu (<span id="navCount">700</span>)</span>
+          <div class="jump-wrap">
+            <input id="jumpInput" type="number" min="1" max="700" placeholder="Đến câu..." aria-label="Nhảy đến số câu" />
+          </div>
+        </div>
+        <div id="questionGrid" class="question-grid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
